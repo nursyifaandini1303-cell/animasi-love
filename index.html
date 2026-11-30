@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soft Pink Love Animation</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #030003;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    text-align: center;
+    width: 100%;
+}
+
+h1 {
+    color: #ffc0dc;
+    font-weight: 300;
+    letter-spacing: 5px;
+    font-size: 25px;
+    text-shadow: 0 0 12px hotpink;
+    margin-bottom: 10px;
+}
+
+canvas {
+    display: block;
+    width: min(95vw, 750px);
+    height: auto;
+    margin: auto;
+}
+
+h2 {
+    color: #ffafd2;
+    font-weight: 300;
+    letter-spacing: 4px;
+    font-size: 19px;
+    text-shadow: 0 0 12px hotpink;
+    margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>♡ I LOVE YOU ♡</h1>
+
+    <canvas id="love" width="750" height="650"></canvas>
+
+    <h2>FOREVER AND ALWAYS</h2>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("love");
+const ctx = canvas.getContext("2d");
+
+let frame = 0;
+
+// Membentuk hati
+function heart(t, scale) {
+
+    const x = 16 * Math.pow(Math.sin(t), 3);
+
+    const y = 13 * Math.cos(t)
+        - 5 * Math.cos(2*t)
+        - 2 * Math.cos(3*t)
+        - Math.cos(4*t);
+
+    return {
+        x: x * scale,
+        y: -y * scale
+    };
+}
+
+// Menggambar lapisan hati
+function drawLayer(layer) {
+
+    ctx.save();
+
+    ctx.translate(375, 325);
+
+    const direction = layer % 2 === 0 ? 1 : -1;
+
+    // Gerakan rotasi
+    const rotation = frame * 0.009 *
+        (1 + layer * 0.09) * direction;
+
+    ctx.rotate(rotation);
+
+    // Efek denyut
+    const pulse = 1 + Math.sin(
+        frame * 0.035 + layer * 0.25
+    ) * 0.025;
+
+    const scale = (6 + layer * 0.7) * pulse;
+
+    // Tulisan tipis dan elegan
+    ctx.font = "300 10px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = `rgba(255, 175, 210, ${0.55 + layer * 0.015})`;
+
+    ctx.shadowColor = "#ff69b4";
+    ctx.shadowBlur = 8;
+
+    // Tulisan bergerak mengelilingi hati
+    for (let i = 0; i < 85; i++) {
+
+        const angle = (i / 85) * Math.PI * 2
+            + frame * 0.035 * direction;
+
+        const p = heart(angle, scale);
+
+        const next = heart(angle + 0.002, scale);
+
+        const textRotation = Math.atan2(
+            next.y - p.y,
+            next.x - p.x
+        );
+
+        ctx.save();
+
+        ctx.translate(p.x, p.y);
+        ctx.rotate(textRotation);
+
+        ctx.fillText("I love you", 0, 0);
+
+        ctx.restore();
+    }
+
+    ctx.restore();
+}
+
+// Cahaya belakang
+function drawGlow() {
+
+    const gradient = ctx.createRadialGradient(
+        375, 325, 10,
+        375, 325, 300
+    );
+
+    gradient.addColorStop(
+        0, "rgba(255, 20, 147, 0.10)"
+    );
+
+    gradient.addColorStop(
+        1, "rgba(0, 0, 0, 0)"
+    );
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 750, 650);
+}
+
+// Animasi utama
+function animate() {
+
+    ctx.clearRect(0, 0, 750, 650);
+
+    frame++;
+
+    drawGlow();
+
+    // 20 lapisan hati
+    for (let layer = 0; layer < 20; layer++) {
+
+        drawLayer(layer);
+    }
+
+    requestAnimationFrame(animate);
+}
+
+// Jalankan otomatis
+animate();
+
+</script>
+
+</body>
+</html>
